@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selbsttest – Elektro verstehen</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 62rem; margin: 1.5rem auto; padding: 0 1rem; color: #0a2540; background: #f5f8fc; }
+  h1 { font-family: Bahnschrift, system-ui, sans-serif; margin: 0 0 .25rem; }
+  .sum { padding: .75rem 1rem; border-radius: 6px; font-weight: 600; margin: 1rem 0; }
+  .sum.ok { background: #e3f4e8; color: #17602d; } .sum.bad { background: #fde8e8; color: #8d1a1a; }
+  details { background: #fff; border: 1px solid #d3deec; border-radius: 6px; margin: .4rem 0; padding: .4rem .8rem; }
+  summary { cursor: pointer; font-weight: 600; } summary .n { color: #5b6f86; font-weight: 400; margin-left: .5rem; }
+  .f { color: #8d1a1a; } .p { color: #17602d; }
+  li { margin: .15rem 0; } code { background: #e8f0fb; padding: 0 .25rem; border-radius: 3px; }
+  .tex .frac { display: inline-block; vertical-align: middle; text-align: center; } .tex .num { display: block; border-bottom: 1px solid; } .tex .den { display: block; }
+</style>
+</head>
+<body>
+<h1>Selbsttest</h1>
+<p>Prüft Daten, Verweise, Formeln, Grafiken und Simulationen der Lernseite. Alles muss grün sein, bevor du etwas auf GitHub hochlädst.</p>
+<div id="summary" class="sum">läuft …</div>
+<div id="out"></div>
+<div id="sandbox" style="position:absolute;left:-9999px;top:0;width:900px"></div>
+
+<script src="../js/core.js"></script>
+<script src="../data/modules.js"></script>
+<script src="../data/formulas.js"></script>
+<script src="../data/tables.js"></script>
+<script src="../js/calc.js"></script>
+<script src="../js/illu.js"></script>
+<script src="../js/widgets.js"></script>
+<script src="../data/lessons-0.js"></script>
+<script src="../data/lessons-1.js"></script>
+<script src="../data/lessons-2.js"></script>
+<script src="../data/lessons-3.js"></script>
+<script src="../data/lessons-4.js"></script>
+<script src="../data/quiz-0.js"></script>
+<script src="../data/quiz-1.js"></script>
+<script src="../data/quiz-2.js"></script>
+<script src="../data/quiz-3.js"></script>
+<script src="../data/quiz-4.js"></script>
+<script src="../data/legal.js"></script>
+<script>
+(function () {
+  'use strict';
+  const EL = window.EL, groups = [];
+  let cur = null;
+  function group(name) { cur = { name, pass: 0, fails: [], info: [] }; groups.push(cur); }
+  function ok(cond, msg) { if (cond) cur.pass++; else cur.fails.push(msg); }
+  function info(msg) { cur.info.push(msg); }
+  const dup = arr => { const s = new Set(), d = []; arr.forEach(x => { if (s.has(x)) d.push(x); s.add(x); }); return d; };
+  const modIds = new Set(EL.modules.map(m => m.id));
+  const lessonIds = new Set(EL.lessons.map(l => l.id));
+  const formulaIds = new Set(EL.formulas.map(f => f.id));
+  const BLOCKS = new Set(['h', 'p', 'list', 'ol', 'merke', 'warn', 'danger', 'tipp', 'analogie', 'formel', 'bsp', 'table', 'illu', 'widget', 'calc', 'html']);
+
+  function walkStrings(fn) {
+    EL.lessons.forEach(l => {
+      fn(l.title, 'Lektion ' + l.id + ' Titel');
+      (l.goals || []).forEach(s => fn(s, 'Lektion ' + l.id + ' Ziel'));
+      l.blocks.forEach((b, i) => {
+        const w = 'Lektion ' + l.id + ' Block ' + (i + 1) + ' (' + b.t + ')';
+        ['text', 'title', 'task', 'result', 'note', 'cap'].forEach(k => { if (typeof b[k] === 'string') fn(b[k], w + ' ' + k); });
+        (b.items || []).forEach(s => fn(s, w + ' Eintrag'));
+        (b.steps || []).forEach(s => fn(s, w + ' Schritt'));
+        (b.vars || []).forEach(v => fn(v[1], w + ' Legende'));
+        (b.head || []).forEach(s => fn(s, w + ' Kopf'));
+        (b.rows || []).forEach(r => r.forEach(s => { if (!String(s).startsWith('@svg:')) fn(String(s), w + ' Zelle'); }));
+      });
+    });
+    EL.quiz.forEach(q => { fn(q.q, 'Frage ' + q.id); q.a.forEach(a => fn(a, 'Antwort ' + q.id)); fn(q.e, 'Erklärung ' + q.id); });
+    EL.tables.forEach(t => { fn(t.intro, 'Tabelle ' + t.id); fn(t.note, 'Tabelle ' + t.id); t.rows.forEach(r => r.forEach(c => { if (!String(c).startsWith('@')) fn(String(c), 'Tabelle ' + t.id + ' Zelle'); })); });
+    EL.glossary.forEach(g => { fn(g[1], 'Glossar ' + g[0]); });
+  }
+
+  /* 1 – Einmaligkeit und Verweise */
+  group('Einmalige IDs');
+  ['lessons', 'formulas', 'tables'].forEach(k => { const d = dup(EL[k].map(x => x.id)); ok(!d.length, k + ': doppelte IDs ' + d.join(', ')); });
+  const dq = dup(EL.quiz.map(q => q.id)); ok(!dq.length, 'Fragen: doppelte IDs (gleicher Fragetext?) ' + dq.join(', '));
+  const dg = dup(EL.glossary.map(g => g[0])); ok(!dg.length, 'Glossar: doppelte Begriffe ' + dg.join(', '));
+  info(EL.lessons.length + ' Lektionen, ' + EL.formulas.length + ' Formeln, ' + EL.tables.length + ' Tabellen, ' + EL.quiz.length + ' Fragen, ' + EL.glossary.length + ' Glossareinträge');
+
+  group('Verweise');
+  EL.lessons.forEach(l => ok(modIds.has(l.module), 'Lektion ' + l.id + ': unbekanntes Modul ' + l.module));
+  EL.quiz.forEach(q => { ok(modIds.has(q.topic), 'Frage ' + q.id + ': unbekanntes Thema ' + q.topic); ok(lessonIds.has(q.lesson), 'Frage ' + q.id + ': unbekannte Lektion ' + q.lesson); });
+  const chIds = new Set(EL.chapters.map(c => c.id));
+  EL.formulas.forEach(f => { ok(chIds.has(f.ch), 'Formel ' + f.id + ': unbekanntes Kapitel ' + f.ch); ok(!f.lesson || lessonIds.has(f.lesson), 'Formel ' + f.id + ': unbekannte Lektion ' + f.lesson); });
+  EL.modules.forEach(m => ok(EL.lessons.some(l => l.module === m.id && !l.hidden), 'Modul ' + m.id + ' hat keine Lektion'));
+  ok(lessonIds.has('sicherheit-kompakt'), 'Versteckte Lektion sicherheit-kompakt fehlt');
+
+  /* 2 – Fragen */
+  group('Multiple-Choice-Fragen');
+  const perLesson = {}, pos = [0, 0, 0, 0, 0, 0];
+  EL.quiz.forEach(q => {
+    const w = 'Frage "' + q.q.slice(0, 50) + '…"';
+    ok(Array.isArray(q.a) && q.a.length >= 3 && q.a.length <= 6, w + ': Antwortanzahl ' + (q.a && q.a.length));
+    const ci = Array.isArray(q.c) ? q.c : [q.c];
+    ok(ci.length >= 1 && ci.every(i => Number.isInteger(i) && i >= 0 && i < q.a.length), w + ': richtige Antwort außerhalb');
+    ok(new Set(q.a).size === q.a.length, w + ': doppelte Antworten');
+    ok(typeof q.e === 'string' && q.e.length >= 20, w + ': Erklärung fehlt oder zu kurz');
+    ok([1, 2, 3].includes(q.lv), w + ': Stufe ungültig');
+    ok(q.a.every(a => String(a).trim().length > 0), w + ': leere Antwort');
+    if (!Array.isArray(q.c)) pos[q.c]++;
+    perLesson[q.lesson] = (perLesson[q.lesson] || 0) + 1;
+  });
+  EL.lessons.filter(l => !l.hidden).forEach(l => ok((perLesson[l.id] || 0) >= 4, 'Lektion ' + l.id + ' hat nur ' + (perLesson[l.id] || 0) + ' Fragen (mindestens 4)'));
+  info('Verteilung der richtigen Antwort (A bis D): ' + pos.slice(0, 4).join(' / ') + ' (beim Üben werden die Antworten ohnehin gemischt)');
+  info('Stufen 1/2/3: ' + [1, 2, 3].map(s => EL.quiz.filter(q => q.lv === s).length).join(' / '));
+
+  /* 3 – Lektionen */
+  group('Lektionen');
+  EL.lessons.forEach(l => {
+    ok(l.title && l.minutes > 0 && l.goals && l.goals.length >= 1, 'Lektion ' + l.id + ': Titel/Minuten/Ziele fehlen');
+    let hasBsp = false, hasPic = false;
+    l.blocks.forEach((b, i) => {
+      const w = 'Lektion ' + l.id + ' Block ' + (i + 1);
+      ok(BLOCKS.has(b.t), w + ': unbekannter Blocktyp ' + b.t);
+      if (b.t === 'bsp') hasBsp = true;
+      if (b.t === 'illu') { hasPic = true; ok(typeof EL.illu[b.id] === 'function', w + ': Grafik ' + b.id + ' fehlt'); }
+      if (b.t === 'widget') { hasPic = true; ok(typeof EL.widgets[b.id] === 'function', w + ': Simulation ' + b.id + ' fehlt'); }
+      if (b.t === 'calc') { hasPic = true; ok(formulaIds.has(b.id), w + ': Formel ' + b.id + ' fehlt'); }
+      if (b.t === 'table') { const n = b.head.length; b.rows.forEach((r, j) => { if (r.some(c => String(c).startsWith('@svg:'))) hasPic = true; ok(r.length === n, w + ' Tabelle Zeile ' + (j + 1) + ': ' + r.length + ' statt ' + n + ' Spalten'); r.forEach(c => { if (String(c).startsWith('@svg:')) ok(typeof EL.illu[String(c).slice(5)] === 'function', w + ': Symbol ' + c + ' fehlt'); }); }); }
+      if (b.t === 'formel') ok(typeof b.tex === 'string' && b.tex.length > 0, w + ': Formel leer');
+    });
+    if (!l.hidden) { ok(hasBsp, 'Lektion ' + l.id + ': kein Rechenbeispiel (bsp)'); ok(hasPic, 'Lektion ' + l.id + ': weder Bild noch Simulation'); }
+  });
+  EL.tables.forEach(t => { const n = t.head.length; t.rows.forEach((r, j) => { ok(r.length === n, 'Tabelle ' + t.id + ' Zeile ' + (j + 1) + ': ' + r.length + ' statt ' + n + ' Spalten'); r.forEach(c => { if (String(c).startsWith('@svg:')) ok(typeof EL.illu[String(c).slice(5)] === 'function', 'Tabelle ' + t.id + ': Symbol ' + c + ' fehlt'); }); }); });
+
+  /* 4 – Formelrenderer */
+  group('Formeln werden dargestellt (kein Fehler im TeX)');
+  const texList = [];
+  EL.formulas.forEach(f => { texList.push([f.tex, 'Formel ' + f.id]); f.vars.forEach(v => texList.push([v.tex, 'Formel ' + f.id + ' Größe ' + v.k])); Object.keys(f.eq).forEach(k => texList.push([f.eq[k], 'Formel ' + f.id + ' umgestellt nach ' + k])); });
+  EL.lessons.forEach(l => l.blocks.forEach((b, i) => { if (b.t === 'formel') { texList.push([b.tex, 'Lektion ' + l.id + ' Formelbox ' + (i + 1)]); (b.vars || []).forEach(v => texList.push([v[0], 'Lektion ' + l.id + ' Legende'])); } }));
+  texList.forEach(([t, w]) => ok(!/class="err"/.test(EL.tex(t)), w + ': TeX-Fehler in "' + t + '"'));
+  walkStrings((s, w) => { const html = EL.inline(s); ok(!/class="err"/.test(html), w + ': TeX-Fehler in "' + String(s).slice(0, 80) + '"'); ok(String(s).split('$').length % 2 === 1, w + ': ungerade Anzahl $-Zeichen in "' + String(s).slice(0, 60) + '"'); });
+  info(texList.length + ' Formelstücke geprüft');
+
+  /* 5 – Rechner: Umkehrprobe */
+  group('Formelrechner: jede umgestellte Formel stimmt mit den anderen überein');
+  let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  EL.formulas.forEach(f => {
+    const keys = f.vars.map(v => v.k), solv = Object.keys(f.fn);
+    ok(solv.length >= 2, 'Formel ' + f.id + ': weniger als 2 Umstellungen');
+    ok(solv.every(k => keys.includes(k)), 'Formel ' + f.id + ': Umstellung für unbekannte Größe');
+    ok(solv.every(k => f.eq[k]), 'Formel ' + f.id + ': Umstellung ohne Anzeige-Gleichung');
+    let good = 0, tries = 0;
+    while (good < 6 && tries < 60) {
+      tries++;
+      const t0 = solv[Math.floor(rnd() * solv.length)], v = {};
+      f.vars.forEach(a => { const r = a.rng || [1, 10]; v[a.k] = r[0] + rnd() * (r[1] - r[0]); });
+      let val; try { val = f.fn[t0](v); } catch (e) { continue; }
+      if (!isFinite(val) || Math.abs(val) < 1e-12) continue;
+      v[t0] = val; let valid = true;
+      const bad = [];
+      solv.forEach(k => { if (k === t0) return; let r; try { r = f.fn[k](v); } catch (e) { r = NaN; } if (!isFinite(r)) { valid = false; return; } if (Math.abs(r - v[k]) > 1e-8 * Math.max(1, Math.abs(v[k]))) bad.push(k + ': ' + r + ' statt ' + v[k]); });
+      if (!valid) continue;
+      good++;
+      ok(!bad.length, 'Formel ' + f.id + ' stimmt nicht überein (ausgehend von ' + t0 + '): ' + bad.join('; '));
+    }
+    ok(good >= 3, 'Formel ' + f.id + ': nur ' + good + ' gültige Probeläufe');
+  });
+
+  /* 6 – Grafiken */
+  group('Grafiken (SVG) sind gültig');
+  Object.keys(EL.illu).forEach(id => {
+    let s; try { s = EL.illu[id](); } catch (e) { ok(false, 'Grafik ' + id + ': Fehler ' + e.message); return; }
+    ok(typeof s === 'string' && s.startsWith('<svg'), 'Grafik ' + id + ': keine SVG-Zeichenkette');
+    const d = new DOMParser().parseFromString(s, 'image/svg+xml');
+    ok(!d.querySelector('parsererror'), 'Grafik ' + id + ': ungültiges XML: ' + (d.querySelector('parsererror') || {}).textContent);
+    ok(!/NaN|undefined/.test(s), 'Grafik ' + id + ': enthält NaN/undefined');
+  });
+  ['netz'].forEach(() => { ['tns', 'tncs', 'tnc', 'tt', 'it'].forEach(t => { const s = EL.illu.netz(t); ok(!/NaN|undefined/.test(s), 'Netzbild ' + t + ' enthält NaN/undefined'); }); });
+  info(Object.keys(EL.illu).length + ' Grafikfunktionen');
+
+  /* 7 – Simulationen starten */
+  group('Simulationen starten ohne Fehler');
+  const sb = document.getElementById('sandbox');
+  Object.keys(EL.widgets).forEach(id => {
+    const root = document.createElement('div'); root.className = 'widget'; sb.appendChild(root);
+    try { EL.widgets[id](root); ok(root.innerHTML.length > 100, 'Simulation ' + id + ': leer'); ok(!/NaN|undefined|Infinity/.test(root.textContent), 'Simulation ' + id + ': NaN/undefined/Infinity im Text: ' + (root.textContent.match(/.{0,30}(NaN|undefined|Infinity).{0,30}/) || [''])[0]); }
+    catch (e) { ok(false, 'Simulation ' + id + ': Fehler ' + e.message); }
+  });
+  info(Object.keys(EL.widgets).length + ' Simulationen');
+  group('Rechner-Widget erzeugt Oberfläche');
+  EL.formulas.forEach(f => { try { const n = EL.calcWidget(f); ok(n && n.querySelectorAll('input').length >= f.vars.length, 'Rechner ' + f.id + ': Eingabefelder fehlen'); } catch (e) { ok(false, 'Rechner ' + f.id + ': ' + e.message); } });
+
+  /* 7b – Rechtliches */
+  group('Rechtliches (data/legal.js)');
+  ok(EL.legal && typeof EL.legal === 'object', 'EL.legal fehlt (data/legal.js nicht geladen?)');
+  const LG = EL.legal || {};
+  const missing = ['name', 'anschrift', 'email'].filter(k => !String(LG[k] || '').trim());
+  if (missing.length) info('Hinweis vor dem öffentlichen Veröffentlichen: Betreiberangaben noch leer (' + missing.join(', ') + '). Eintragen oder bewusst entscheiden, siehe README.');
+  else info('Betreiberangaben sind eingetragen.');
+
+  /* 8 – Ausgabe */
+  const out = document.getElementById('out'); let P = 0, Fl = 0;
+  groups.forEach(g => {
+    P += g.pass; Fl += g.fails.length;
+    const d = document.createElement('details'); d.open = g.fails.length > 0;
+    d.innerHTML = '<summary><span class="' + (g.fails.length ? 'f' : 'p') + '">' + (g.fails.length ? '✗' : '✓') + '</span> ' + g.name + '<span class="n">' + g.pass + ' ok, ' + g.fails.length + ' Fehler</span></summary>' +
+      (g.fails.length ? '<ul>' + g.fails.slice(0, 200).map(f => '<li class="f">' + EL.esc(f) + '</li>').join('') + '</ul>' : '') + (g.info.length ? '<ul>' + g.info.map(f => '<li>' + EL.esc(f) + '</li>').join('') + '</ul>' : '');
+    out.appendChild(d);
+  });
+  const s = document.getElementById('summary');
+  s.className = 'sum ' + (Fl ? 'bad' : 'ok'); s.textContent = Fl ? Fl + ' Fehler, ' + P + ' Prüfungen bestanden' : 'Alles in Ordnung: ' + P + ' Prüfungen bestanden';
+  document.title = (Fl ? '✗ ' + Fl + ' Fehler' : '✓ alles ok') + ' – Selbsttest';
+  window.__testResult = { pass: P, fail: Fl, failures: groups.flatMap(g => g.fails.map(f => g.name + ': ' + f)) };
+})();
+</script>
+</body>
+</html>

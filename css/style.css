@@ -1,0 +1,269 @@
+/* Elektro verstehen – Design: Blau für Elektriker, ruhig, DIN-Schrift. */
+:root{
+  --ink:#0a2540; --ink2:#41566f; --blue:#0b4aa6; --blue-d:#083a85; --blue-l:#e8f0fb; --blue-ll:#f2f7fd;
+  --paper:#f5f8fc; --surface:#ffffff; --line:#d3deec; --line2:#b7c8de;
+  --warn:#ffc62e; --warn-bg:#fff6d6; --bad:#c62828; --bad-bg:#fdecea; --ok:#1b7f4b; --ok-bg:#e7f6ee;
+  --l1:#8a5a2b; --l2:#1c1c1c; --l3:#8a8f98; --n:#1976d2; --pe-g:#2e9d4a; --pe-y:#f2cf1c;
+  --side:#0a2540; --side-ink:#d8e4f5;
+  --font-h:Bahnschrift,"DIN Alternate","DIN 1451 Std","Segoe UI Semibold","Helvetica Neue",system-ui,sans-serif;
+  --font-b:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-m:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+}
+[data-theme=dark]{
+  --ink:#e6eef9; --ink2:#a8b8cc; --blue:#6aaeff; --blue-d:#9cc9ff; --blue-l:#16304f; --blue-ll:#12263e;
+  --paper:#0b1623; --surface:#112136; --line:#25384f; --line2:#35506f;
+  --warn-bg:#3a3010; --bad:#ff8a80; --bad-bg:#3b1a1a; --ok:#6fd49c; --ok-bg:#12301f;
+  --l2:#d8dde5; --side:#07111d; --side-ink:#c5d4e8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 var(--font-b);color:var(--ink);background:var(--paper)}
+a{color:var(--blue)} a:hover{color:var(--blue-d)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4{font-family:var(--font-h);line-height:1.2;margin:1.6em 0 .5em;font-weight:600;letter-spacing:.01em}
+h1{font-size:2.1rem;margin-top:0} h2{font-size:1.5rem} h3{font-size:1.2rem} h4{font-size:1.05rem}
+h1,h2,h3,h4,p,li,td,th,figcaption{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:560px){h1{font-size:1.65rem}h2{font-size:1.3rem}}
+pre{max-width:100%;overflow-x:auto;margin:12px 0}
+pre code{background:none;padding:0;white-space:pre}
+p{margin:.7em 0;max-width:72ch} ul,ol{max-width:72ch;padding-left:1.3em} li{margin:.25em 0}
+small,.small{font-size:.88rem;color:var(--ink2)}
+.startpath{border:1px solid var(--line2);background:var(--surface);border-radius:8px;padding:16px 20px;align-self:start}
+.startpath b{font-family:var(--font-h);font-size:1.1rem}
+.startpath ol{margin:8px 0;padding-left:1.4em}
+.startpath li{margin:.5em 0}
+.byline{font:600 1.1rem var(--font-h);color:var(--blue);margin:-.4em 0 .8em}
+code,kbd{font:.9em ui-monospace,Consolas,monospace;background:var(--blue-l);padding:.05em .35em;border-radius:3px}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+
+/* Gerüst */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:1fr auto;min-height:100vh}
+.side{grid-row:1 / span 2;background:var(--side);color:var(--side-ink);padding:18px 0 24px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 20px 18px;color:#fff;text-decoration:none;font-family:var(--font-h);font-size:1.25rem;font-weight:600}
+.brand svg{flex:none}
+.brand span{line-height:1.15}
+.brand small,.top small{display:block;font:400 .8rem var(--font-b);color:#9db8dd;margin-top:2px;letter-spacing:0}
+.top small{display:inline;margin-left:4px}
+#sform{padding:0 16px 12px}
+#sform input{width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid transparent;border-radius:8px}
+#sform input::placeholder{color:#9db8dd}
+#sform input:focus{border-color:#6aaeff;background:rgba(255,255,255,.12)}
+.nav a{display:block;padding:9px 20px 9px 17px;color:var(--side-ink);text-decoration:none;border-left:3px solid transparent;font-size:.97rem}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.on{border-left-color:var(--warn);background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.nav .grp{padding:16px 20px 4px;font-size:.8rem;color:#8fa9cc}
+.side .foot{padding:16px 20px 0;font-size:.82rem;color:#8fa9cc}
+.side button.lnk,.side .foot a{background:none;border:0;color:#cfe0f7;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+.side .foot p{margin:8px 0 0}
+.top{display:none}
+.main{padding:32px clamp(16px,4vw,48px) 24px;max-width:1040px;width:100%}
+.sitefoot{grid-column:2;padding:0 clamp(16px,4vw,48px) 40px;max-width:1040px;width:100%}
+.sitefoot .disc{margin-top:0}
+@media (max-width:900px){.sitefoot{grid-column:auto}}
+.searchbox{display:flex;gap:8px;margin:0 0 24px}
+.searchbox input{flex:1;max-width:420px}
+@media (max-width:900px){
+  .app{display:block}
+  .side{position:fixed;inset:0 auto 0 0;width:270px;z-index:30;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+  .top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;background:var(--side);color:#fff;padding:10px 14px}
+  .top button{background:none;border:1px solid #4b6a95;color:#fff;border-radius:6px;padding:6px 12px;font-size:1rem}
+  .top .t{font-family:var(--font-h);font-size:1.1rem}
+}
+
+/* Bedienelemente */
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;min-height:38px}
+input[type=range]{padding:0;min-height:0;width:100%;accent-color:var(--blue)}
+input[type=checkbox],input[type=radio]{min-height:0;accent-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:6px;padding:8px 16px;cursor:pointer;text-decoration:none;min-height:40px}
+.btn:hover{background:var(--blue-d);color:#fff}
+.btn.sec{background:transparent;color:var(--blue)} .btn.sec:hover{background:var(--blue-l)}
+.btn.sm{padding:4px 10px;min-height:32px;font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font:inherit;font-size:.92rem;border:1px solid var(--line2);background:var(--surface);color:var(--ink);padding:4px 12px;border-radius:99px;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge{display:inline-block;font-size:.8rem;padding:1px 8px;border-radius:99px;background:var(--blue-l);color:var(--blue-d);margin-left:6px;vertical-align:middle;font-weight:600}
+.badge.l2{background:#e0f2ee;color:#0b6b57} .badge.l3{background:var(--warn-bg);color:#7a5a00}
+[data-theme=dark] .badge.l2{background:#12372f;color:#7fe0c8} [data-theme=dark] .badge.l3{color:#ffd96a}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* Boxen. Alle Blöcke teilen eine Breite, damit rechts eine ruhige Kante entsteht. Absätze bleiben bei 72 Zeichen. */
+:root{--blockw:740px}
+.box{border-left:5px solid var(--blue);background:var(--blue-ll);padding:12px 16px;margin:16px 0;border-radius:0 6px 6px 0;max-width:var(--blockw)}
+.box>b:first-child{display:block;font-family:var(--font-h);margin-bottom:2px}
+.box p{margin:.3em 0;max-width:none}
+.box.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.box.danger{border-left-color:var(--bad);background:var(--bad-bg)}
+.box.tipp{border-left-color:var(--ok);background:var(--ok-bg)}
+.box.analogie{border-left-color:#0e8fa8;background:#e6f6fa}
+[data-theme=dark] .box.analogie{background:#0f2f38}
+.formelbox{border:1px solid var(--line2);background:var(--surface);border-radius:6px;padding:14px 18px;margin:16px 0;max-width:var(--blockw)}
+.formelbox .legend{margin:8px 0 0;padding:0;list-style:none;font-size:.93rem;color:var(--ink2)}
+.formelbox .legend li{margin:2px 0}
+.bsp{border:1px dashed var(--line2);border-radius:6px;padding:12px 18px;margin:16px 0;max-width:var(--blockw);background:var(--surface)}
+.bsp h4{margin:.1em 0 .4em}
+.bsp ol{margin:.4em 0}
+.bsp .res{font-weight:700;color:var(--blue-d)}
+table{border-collapse:collapse;margin:14px 0;font-size:.95rem;max-width:100%}
+.tbl{overflow-x:auto;max-width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--blue-l);font-family:var(--font-h);font-weight:600}
+td svg{vertical-align:middle}
+figure.illu{margin:18px 0;max-width:var(--blockw)}
+figure.illu svg{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+figure.illu figcaption{font-size:.88rem;color:var(--ink2);margin-top:4px}
+
+/* Formel-Satz (EL.tex) */
+.tex{font-family:var(--font-m);font-size:1.08em;white-space:nowrap}
+.tex i{font-style:italic}
+.tex sub,.tex sup{font-size:.72em;line-height:0}
+.tex sub i,.tex sub .up{font-style:normal}
+.tex .op{margin:0 .22em}
+.tex .bin{margin:0 .14em}
+/* In Rechenbeispielen darf eine lange Zeile vor einem Gleichheitszeichen umbrechen, damit nichts über den Rand läuft. */
+.bsp .tex,.box .tex{white-space:normal}
+.bsp .tex .op::before,.box .tex .op::before{content:"\200b"}
+.tex .up{font-style:normal}
+.tex .sp1{display:inline-block;width:.17em} .tex .sp2{display:inline-block;width:.3em}
+.tex .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em}
+.tex .frac .num{padding:0 .25em;border-bottom:1.4px solid currentColor;line-height:1.15}
+.tex .frac .den{padding:0 .25em;line-height:1.15}
+.tex .sqrt{display:inline-flex;align-items:stretch}
+.tex .sqrt .rc{border-top:1.4px solid currentColor;padding:0 .12em;margin-top:.12em}
+.tex .err{color:var(--bad)}
+.tex-display{font-size:1.3rem;margin:4px 0;overflow-x:auto;padding:2px 0}
+
+/* Start */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center;margin-bottom:28px}
+.hero h1{font-size:2.4rem}
+.hero p{font-size:1.08rem}
+@media (max-width:820px){.hero{grid-template-columns:1fr}.hero h1{font-size:1.9rem}}
+.stats{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);margin:18px 0}
+.stat{flex:1 1 140px;padding:12px 16px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--font-h);font-size:1.5rem;color:var(--blue)}
+.stat span{font-size:.88rem;color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:14px 0}
+.tile{display:block;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:4px;background:var(--surface);padding:12px 14px;text-decoration:none;color:var(--ink)}
+.tile:hover{background:var(--blue-ll)}
+.tile b{font-family:var(--font-h);font-size:1.08rem;display:block}
+.tile span{font-size:.9rem;color:var(--ink2)}
+.progress{height:8px;background:var(--blue-l);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue)}
+
+/* Lernpfad = Leitung mit Klemmpunkten */
+.mod{margin:30px 0 8px}
+.mod h2{margin:0 0 4px}
+.mod .sub{margin:0 0 10px;color:var(--ink2)}
+.line{list-style:none;margin:0;padding:0;max-width:none}
+.line li{position:relative;margin:0;padding:0 0 0 44px}
+.line li::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:4px;background:var(--line2)}
+.line li:first-child::before{top:50%} .line li:last-child::before{bottom:50%}
+.line li.done::before{background:var(--blue)}
+.line li.done+li::before{background:linear-gradient(var(--blue) 0 50%,var(--line2) 50%)}
+.line li.done+li.done::before{background:var(--blue)}
+.line li::after{content:"";position:absolute;left:9px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--surface);border:3px solid var(--line2)}
+.line li.done::after{background:var(--blue);border-color:var(--blue)}
+.line li.next::after{border-color:var(--warn);background:var(--warn)}
+.line a{display:flex;align-items:baseline;gap:10px;padding:10px 12px;text-decoration:none;color:var(--ink);border-radius:6px}
+.line a:hover{background:var(--blue-l)}
+.line .no{font:600 .9rem var(--font-h);color:var(--ink2);min-width:2ch}
+.line .ti{flex:1;font-weight:500}
+.line .mi{font-size:.85rem;color:var(--ink2);white-space:nowrap}
+
+/* Lektion */
+.crumbs{font-size:.9rem;margin-bottom:6px}
+.goals{background:var(--blue-ll);border:1px solid var(--line);border-radius:6px;padding:10px 18px;max-width:var(--blockw)}
+.goals b{font-family:var(--font-h)}
+.goals ul{margin:.3em 0}
+.lessonnav{display:flex;justify-content:space-between;gap:10px;margin-top:36px;flex-wrap:wrap}
+
+/* Quiz */
+.qcard{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:16px 20px;margin:14px 0;max-width:760px}
+.qcard .qh{display:flex;justify-content:space-between;color:var(--ink2);font-size:.9rem;margin-bottom:6px}
+.qcard .qt{font-size:1.1rem;font-weight:600;margin:.3em 0 .8em;max-width:none}
+.opt{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:6px;padding:10px 14px;margin:6px 0;cursor:pointer}
+.opt:hover:not([disabled]){background:var(--blue-ll);border-color:var(--blue)}
+.opt.sel{border-color:var(--blue);background:var(--blue-l)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt[disabled]{cursor:default}
+.explain{border-left:4px solid var(--blue);padding:8px 14px;margin:12px 0;background:var(--blue-ll);border-radius:0 6px 6px 0;max-width:none}
+.explain.ok{border-color:var(--ok)} .explain.bad{border-color:var(--bad)}
+.score{font-family:var(--font-h);font-size:2.2rem;color:var(--blue)}
+.qsetup label{display:block;margin:4px 0}
+.qsetup .topics{columns:2;column-gap:24px;max-width:640px}
+@media (max-width:600px){.qsetup .topics{columns:1}}
+
+/* Formel-Karten & Rechner */
+.fcard{border:1px solid var(--line);background:var(--surface);border-radius:6px;margin:10px 0;max-width:820px}
+.fcard>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.fcard>summary::-webkit-details-marker{display:none}
+.fcard>summary .ft{min-width:200px;flex:1;font-weight:600}
+.fcard[open]{border-color:var(--blue)}
+.fcard .fb{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.calc{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;max-width:520px;margin:10px 0}
+.calc .vn{font-size:.9rem;color:var(--ink2)}
+.calc input{width:100%;min-width:0}
+.calc select{min-width:64px}
+.calc .un{min-width:3ch}
+.calc input.res{background:var(--blue-l);border-color:var(--blue);font-weight:700}
+.calcout{min-height:1.4em;margin:6px 0}
+.calcout.err{color:var(--bad)}
+
+/* Widgets / Simulationen */
+.widget{border:1px solid var(--line2);background:var(--surface);border-radius:6px;margin:20px 0;max-width:var(--blockw)}
+.wtitle{background:var(--blue);color:#fff;font-family:var(--font-h);padding:8px 16px;border-radius:5px 5px 0 0;display:flex;justify-content:space-between;align-items:center}
+[data-theme=dark] .wtitle{color:#06182e}
+.wbody{padding:14px 16px}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:700px){.wgrid{grid-template-columns:1fr}}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:8px 0;align-items:center}
+.ctl span{font-size:.93rem}
+.ctl output{font:600 .95rem var(--font-b);color:var(--blue-d);min-width:8ch;text-align:right}
+.ctl input[type=range]{grid-column:1/-1}
+.wout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.kv{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--blue-ll)}
+.kv>span{display:block;font-size:.82rem;color:var(--ink2)}
+.kv .tex{font-size:1em}
+.kv b{font-family:var(--font-h);font-size:1.15rem}
+.status{border-radius:6px;padding:10px 14px;margin:10px 0;font-weight:600;border:1px solid var(--line2);background:var(--blue-ll)}
+.status.ok{background:var(--ok-bg);border-color:var(--ok)}
+.status.bad{background:var(--bad-bg);border-color:var(--bad)}
+.status.warn{background:var(--warn-bg);border-color:var(--warn)}
+.wsvg{width:100%;height:auto;display:block}
+.wsvg text{fill:var(--ink);font:12px var(--font-b)}
+
+/* Grafiken: immer weiß mit blauen und dunkelblauen Linien, auch im Dunkelmodus */
+figure.illu{--ink:#0a2540;--ink2:#41566f;--blue:#0b4aa6;--blue-l:#e8f0fb;--blue-ll:#f2f7fd;--surface:#fff;--line:#d3deec;--warn-bg:#fff6d6;--bad:#c62828;--bad-bg:#fdecea;--l2:#1c1c1c}
+figure.illu svg{background:#fff}
+figure.illu svg .fill-w{fill:#fff}
+figure.illu figcaption{color:var(--ink2)}
+[data-theme=dark] figure.illu figcaption{color:var(--ink2)}
+/* SVG-Bausteine */
+svg .ln{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .thin{stroke-width:1.2}
+svg .thick{stroke-width:3.2}
+svg .ln-b{stroke:var(--blue)}
+svg .dash{stroke-dasharray:6 5}
+svg .fill-s{fill:var(--surface)} svg .fill-b{fill:var(--blue-l)} svg .fill-i{fill:var(--ink)}
+svg .fill-g{fill:#c9d4e3} svg .fill-w{fill:var(--warn-bg)} svg .fill-r{fill:var(--bad-bg)} svg .fill-o{fill:#f3b36b}
+svg .t{font:12px var(--font-b);fill:var(--ink)} svg .tb{font:600 12px var(--font-b);fill:var(--ink)} svg .ts{font:11px var(--font-b);fill:var(--ink2)} svg .tl{font:600 14px var(--font-h);fill:var(--ink)}
+svg .c-l1{stroke:var(--l1)} svg .c-l2{stroke:var(--l2)} svg .c-l3{stroke:var(--l3)} svg .c-n{stroke:var(--n)} svg .c-pe{stroke:var(--pe-g)} svg .c-pe2{stroke:var(--pe-y);stroke-dasharray:6 6}
+svg .c-red{stroke:var(--bad)} svg .f-red{fill:var(--bad)} svg .f-blue{fill:var(--blue)} svg .f-warn{fill:var(--warn)}
+svg .flow{stroke-dasharray:7 7;animation:flow var(--dur,1.2s) linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){svg .flow{animation:none} html{scroll-behavior:auto} *{transition:none!important}}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:6px;z-index:50}
+.disc{font-size:.85rem;color:var(--ink2);border-top:1px solid var(--line);margin-top:40px;padding-top:12px;max-width:72ch}
+.gl dt{font-weight:700;font-family:var(--font-h);margin-top:12px} .gl dd{margin:2px 0 0;max-width:72ch}
+.hl{background:var(--warn);color:#000;border-radius:2px}
+
+@media print{
+  .side,.top,.searchbox,.btn,.chips,.widget,.lessonnav{display:none!important}
+  .app{display:block} body{background:#fff;color:#000} .main{padding:0;max-width:none}
+  .fcard{break-inside:avoid} .fcard>summary{display:flex} details.fcard:not([open])>*:not(summary){display:block}
+  a{color:#000;text-decoration:none}
+}
