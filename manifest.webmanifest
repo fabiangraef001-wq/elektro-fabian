@@ -1,0 +1,11 @@
+{
+  "name": "Elektro verstehen von Fabian",
+  "short_name": "Elektro",
+  "description": "Lernseite für Elektroniker für Betriebstechnik",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f8fc",
+  "theme_color": "#0a2540",
+  "lang": "de",
+  "icons": [{ "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
